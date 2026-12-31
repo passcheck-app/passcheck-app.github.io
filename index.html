@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PassCheck</title>
+
+    <!-- iOS Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PassCheck">
+    <meta name="theme-color" content="#3b4e61">
+
+    <!-- PWA Manifest Link -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+    <style>
+        :root {
+            --ios-bg: #d4dce6;
+            --ios-card-bg: #ffffff;
+            --ios-border: #a2aebf;
+            --ios-text: #111827;
+            --ios-subtext: #5b6778;
+            --ios-input-bg: #f8fafc;
+            --ios-header-from: #b4c8e0;
+            --ios-header-mid1: #6b83a1;
+            --ios-header-mid2: #2e435e;
+            --ios-header-to: #435b76;
+            --ticket-top: #1d2b3a;
+            --ticket-bot: #0f1722;
+            --ticket-accent: #f59e0b;
+        }
+
+        .dark-mode {
+            --ios-bg: #161b22;
+            --ios-card-bg: #22272e;
+            --ios-border: #3d444d;
+            --ios-text: #f0f6fc;
+            --ios-subtext: #9aa5b1;
+            --ios-input-bg: #1b2026;
+            --ios-header-from: #3b444e;
+            --ios-header-mid1: #242a31;
+            --ios-header-mid2: #171a1f;
+            --ios-header-to: #22272e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--ios-bg);
+            background-image:
+                repeating-linear-gradient(0deg, rgba(0,0,0,0.025), rgba(0,0,0,0.025) 1px, transparent 1px, transparent 2px),
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.025), rgba(0,0,0,0.025) 1px, transparent 1px, transparent 2px);
+            color: var(--ios-text);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* iOS 6 Glossy Header */
+        .ios-header {
+            background: linear-gradient(180deg, var(--ios-header-from) 0%, var(--ios-header-mid1) 50%, var(--ios-header-mid2) 51%, var(--ios-header-to) 100%);
+            border-bottom: 1px solid #16202a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.35);
+        }
+
+        .ios-header-title {
+            color: #ffffff;
+            font-weight: 800;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        /* iOS 6 Segmented Control */
+        .ios-segmented-container {
+            background: linear-gradient(180deg, #91a5bd 0%, #5e748d 100%);
+            padding: 3px;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.45);
+        }
+
+        .dark-mode .ios-segmented-container {
+            background: linear-gradient(180deg, #343b44 0%, #1d2228 100%);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        .ios-segmented-btn {
+            background: linear-gradient(180deg, #e7eef6 0%, #c7d5e4 50%, #9fb3c9 51%, #89a0ba 100%);
+            color: #243547;
+            font-weight: 700;
+            font-size: 12.5px;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+            border-right: 1px solid #56697d;
+            transition: all 0.12s ease;
+        }
+
+        .ios-segmented-btn:first-child { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+        .ios-segmented-btn:last-child { border-right: none; border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+
+        .ios-segmented-btn.active {
+            background: linear-gradient(180deg, #5d7898 0%, #3d5471 50%, #273c56 51%, #1b2b40 100%);
+            color: #ffffff;
+            text-shadow: 0 -1px 0 rgba(0,0,0,0.8);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+        }
+
+        /* Grouped Card */
+        .ios-grouped-box {
+            background-color: var(--ios-card-bg);
+            border: 1px solid var(--ios-border);
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.45);
+            overflow: hidden;
+        }
+
+        .dark-mode .ios-grouped-box {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .ios-input {
+            background-color: var(--ios-input-bg);
+            color: var(--ios-text);
+            border: 1px solid var(--ios-border);
+            border-radius: 8px;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ios-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.08), 0 0 0 2px rgba(59,130,246,0.28);
+        }
+
+        /* Glossy Tactile Buttons */
+        .ios-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            border-radius: 7px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+            cursor: pointer;
+            transition: transform 0.08s ease, filter 0.12s ease;
+        }
+
+        .ios-btn:active {
+            transform: scale(0.97);
+            filter: brightness(0.94);
+        }
+
+        .ios-btn-blue {
+            background: linear-gradient(180deg, #7ea8de 0%, #4674b5 50%, #27559c 51%, #1d3f77 100%);
+            border: 1px solid #152f5b;
+            color: #fff;
+            text-shadow: 0 -1px 0 rgba(0,0,0,0.6);
+        }
+
+        .ios-btn-green {
+            background: linear-gradient(180deg, #8fd66b 0%, #56ae2f 50%, #3b9617 51%, #2a700f 100%);
+            border: 1px solid #1d5209;
+            color: #fff;
+            text-shadow: 0 -1px 0 rgba(0,0,0,0.6);
+        }
+
+        .ios-btn-red {
+            background: linear-gradient(180deg, #f48686 0%, #d43d3d 50%, #bc1e1e 51%, #960f0f 100%);
+            border: 1px solid #6b0c0c;
+            color: #fff;
+            text-shadow: 0 -1px 0 rgba(0,0,0,0.6);
+        }
+
+        .ios-btn-silver {
+            background: linear-gradient(180deg, #ffffff 0%, #ededed 50%, #d4d4d4 51%, #bebebe 100%);
+            border: 1px solid #8a8a8a;
+            color: #2c2c2c;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.85);
+        }
+
+        /* Passbook Ticket with Side Perforation Notches */
+        .ios-passbook-ticket {
+            background: linear-gradient(165deg, var(--ticket-top) 0%, var(--ticket-bot) 100%);
+            color: #fff;
+            border-radius: 14px;
+            box-shadow: 0 12px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.16);
+            transition: background 0.3s ease;
+        }
+
+        .ios-passbook-ticket::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 48%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 100%);
+            pointer-events: none;
+        }
+
+        .ticket-tier-vip { --ticket-top: #262218; --ticket-bot: #111318; --ticket-accent: #f59e0b; }
+        .ticket-tier-ga { --ticket-top: #1d3658; --ticket-bot: #0f1d32; --ticket-accent: #60a5fa; }
+        .ticket-tier-backstage { --ticket-top: #4b1d2f; --ticket-bot: #1f0d16; --ticket-accent: #fb7185; }
+        .ticket-tier-staff { --ticket-top: #143d33; --ticket-bot: #0a1f1a; --ticket-accent: #34d399; }
+
+        .ticket-divider {
+            position: relative;
+            border-top: 2px dashed rgba(255,255,255,0.22);
+            margin: 12px -16px;
+        }
+
+        .ticket-notch {
+            position: absolute;
+            top: -10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            background-color: var(--ios-bg);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.35);
+        }
+
+        .ticket-notch.left { left: -9px; }
+        .ticket-notch.right { right: -9px; }
+
+        /* Rubber Stamp Animation */
+        @keyframes stampDrop {
+            0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+            60% { transform: scale(0.95) rotate(-12deg); opacity: 0.95; }
+            100% { transform: scale(1) rotate(-12deg); opacity: 0.9; }
+        }
+        .stamp-checked {
+            animation: stampDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border: 3px solid #34d399;
+            color: #34d399;
+            background: rgba(6, 78, 59, 0.72);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            font-size: 11px;
+            text-transform: uppercase;
+            backdrop-filter: blur(2px);
+        }
+
+        #qrCanvas {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .ios-hud-overlay {
+            background: rgba(0, 0, 0, 0.68);
+            backdrop-filter: blur(5px);
+        }
+
+        .ios-hud-box {
+            background: linear-gradient(180deg, rgba(44,44,48,0.94) 0%, rgba(18,18,22,0.96) 100%);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 18px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+        }
+
+        @keyframes scanBeam {
+            0% { top: 4%; opacity: 0.35; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 4%; opacity: 0.35; }
+        }
+        .scanner-beam {
+            position: absolute;
+            left: 5%; right: 5%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ff66, transparent);
+            box-shadow: 0 0 12px #00ff66;
+            animation: scanBeam 2.1s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center pb-6">
+
+    <div class="w-full max-w-md min-h-screen flex flex-col relative overflow-hidden">
+
+        <!-- iOS 6 Top Bar -->
+        <header class="ios-header px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center space-x-2">
+                <div class="w-7 h-7 rounded-md bg-white/15 border border-white/25 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-qrcode text-sm text-blue-100"></i>
+                </div>
+                <div>
+                    <span class="ios-header-title text-lg leading-none block tracking-tight">PassCheck</span>
+                    <span class="text-[9px] text-blue-100/80 font-semibold tracking-wider uppercase block">Offline Gatekeeper</span>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="ios-btn ios-btn-silver text-xs px-2.5 py-1.5" aria-label="Toggle theme">
+                    <i id="themeIcon" class="fa-solid fa-moon text-slate-700"></i>
+                </button>
+                <button id="pwaInstallBtn" onclick="installPWA()" class="ios-btn ios-btn-green text-xs px-2.5 py-1.5 hidden">
+                    <i class="fa-solid fa-download mr-1"></i> Install
+                </button>
+            </div>
+        </header>
+
+        <!-- Segmented Control -->
+        <div class="px-4 py-2.5 z-20">
+            <div class="ios-segmented-container grid grid-cols-3 text-center">
+                <button id="tabNavCreator" onclick="switchTab('creator')" class="ios-segmented-btn py-1.5 active">
+                    <i class="fa-solid fa-pen-to-square mr-1"></i> Create
+                </button>
+                <button id="tabNavPasses" onclick="switchTab('passes')" class="ios-segmented-btn py-1.5">
+                    <i class="fa-solid fa-ticket mr-1"></i> Tickets (<span id="passCountBadge">0</span>)
+                </button>
+                <button id="tabNavScanner" onclick="switchTab('scanner')" class="ios-segmented-btn py-1.5">
+                    <i class="fa-solid fa-camera mr-1"></i> Gate
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: PASS CREATOR -->
+        <main id="viewCreator" class="px-4 py-1 flex-1 space-y-4">
+            <div class="ios-grouped-box p-3.5 space-y-3">
+                <div class="flex justify-between items-center px-0.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Event Pass Details</span>
+                    <button onclick="resetCreatorForm()" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">Clear</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 opacity-80">Event Name</label>
+                        <input type="text" id="inputEventName" value="Tech Summit 2026" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Attendee Name</label>
+                            <input type="text" id="inputAttendeeName" placeholder="e.g. John Doe" value="Devindu Malshan" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Phone Number</label>
+                            <input type="tel" id="inputPhone" placeholder="+94 70 234 5678" value="+94 (70) 234-5678" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Seat / Section</label>
+                            <input type="text" id="inputSeat" placeholder="Row B - Seat 12" value="Row B - Seat 12" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Access Tier</label>
+                            <select id="inputAccessTier" onchange="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                                <option value="VIP Access">VIP Access</option>
+                                <option value="General Admission" selected>General Admission</option>
+                                <option value="Backstage Pass">Backstage Pass</option>
+                                <option value="Press / Staff">Press / Staff</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Custom Label</label>
+                            <input type="text" id="inputCustomLabel" value="Gate Door" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1 opacity-80">Custom Value</label>
+                            <input type="text" id="inputCustomValue" value="North Entrance 2" oninput="syncLivePreview()" class="ios-input w-full px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button onclick="generatePassbookTicket()" class="ios-btn ios-btn-blue w-full py-2.5 text-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Issue New Ticket &amp; QR
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Passbook Preview -->
+            <div class="space-y-2.5">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Passbook Preview</span>
+                    <span id="previewSaveHint" class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">Saved in DB</span>
+                </div>
+
+                <div id="passbookCard" class="ios-passbook-ticket ticket-tier-ga p-4">
+                    <div class="flex justify-between items-start gap-2 pb-1 relative z-10">
+                        <div>
+                            <span class="text-[9.5px] uppercase font-bold tracking-widest opacity-75 block">OFFICIAL EVENT PASS</span>
+                            <h3 id="cardEventTitle" class="font-extrabold text-base leading-tight text-white">Tech Summit 2026</h3>
+                        </div>
+                        <span id="cardAccessBadge" class="font-black text-[9.5px] px-2.5 py-1 rounded uppercase tracking-wider whitespace-nowrap shadow">
+                            GENERAL ADMISSION
+                        </span>
+                    </div>
+
+                    <div class="ticket-divider">
+                        <span class="ticket-notch left"></span>
+                        <span class="ticket-notch right"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs relative z-10">
+                        <div>
+                            <span class="text-[9.5px] uppercase text-white/55 block font-semibold">ATTENDEE</span>
+                            <span id="cardAttendee" class="font-bold text-sm text-white truncate block">Devindu Malshan</span>
+                        </div>
+                        <div>
+                            <span class="text-[9.5px] uppercase text-white/55 block font-semibold">PHONE</span>
+                            <span id="cardPhone" class="font-medium text-white/90 truncate block">+94 (70) 234-5678</span>
+                        </div>
+                        <div>
+                            <span class="text-[9.5px] uppercase text-white/55 block font-semibold">SEAT / LOCATION</span>
+                            <span id="cardSeat" class="font-bold text-white truncate block">Row B - Seat 12</span>
+                        </div>
+                        <div>
+                            <span id="cardCustomLabel" class="text-[9.5px] uppercase text-white/55 block font-semibold">GATE DOOR</span>
+                            <span id="cardCustomValue" class="font-bold text-white truncate block">North Entrance 2</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-white p-3 rounded-xl flex flex-col items-center justify-center space-y-1.5 shadow-inner relative z-10">
+                        <canvas id="qrCanvas" class="w-40 h-40 rounded object-contain"></canvas>
+                        <div class="flex items-center space-x-2">
+                            <span id="cardTicketID" class="font-mono text-xs text-slate-800 font-bold tracking-widest">TKT-0000-2026</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-[10px] text-white/65 pt-3 relative z-10">
+                        <span>Issued: <span id="cardIssuedTime">Today</span></span>
+                        <span class="text-emerald-300 font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i> Signed QR</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="shareTicket()" class="ios-btn ios-btn-green py-2.5 text-xs">
+                        <i class="fa-solid fa-share-nodes mr-1.5"></i> Share Pass
+                    </button>
+                    <button onclick="downloadFullPassImage()" class="ios-btn ios-btn-silver py-2.5 text-xs">
+                        <i class="fa-solid fa-image mr-1.5"></i> Save Full Ticket
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: TICKETS REGISTRY -->
+        <main id="viewPasses" class="px-4 py-1 flex-1 space-y-3 hidden">
+            <!-- Stats Dashboard -->
+            <div class="ios-grouped-box p-3 space-y-2">
+                <div class="grid grid-cols-3 text-center divide-x divide-slate-300/60 dark:divide-slate-600/60">
+                    <div>
+                        <div id="statTotal" class="text-lg font-extrabold">0</div>
+                        <div class="text-[10px] font-semibold uppercase opacity-60">Issued</div>
+                    </div>
+                    <div>
+                        <div id="statChecked" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+                        <div class="text-[10px] font-semibold uppercase opacity-60">Checked In</div>
+                    </div>
+                    <div>
+                        <div id="statPending" class="text-lg font-extrabold text-amber-600 dark:text-amber-400">0</div>
+                        <div class="text-[10px] font-semibold uppercase opacity-60">Remaining</div>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="statProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="space-y-2">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs opacity-50"></i>
+                    <input type="text" id="ticketSearchInput" oninput="renderTicketsList()" placeholder="Search name, ID, event, or seat..." class="ios-input w-full pl-8 pr-3 py-2 text-xs">
+                </div>
+                <div class="flex items-center space-x-1.5 overflow-x-auto pb-0.5">
+                    <button onclick="setListFilter('all')" id="filterAll" class="ios-btn ios-btn-blue text-[11px] px-3 py-1 whitespace-nowrap">All</button>
+                    <button onclick="setListFilter('unused')" id="filterUnused" class="ios-btn ios-btn-silver text-[11px] px-3 py-1 whitespace-nowrap">Unused</button>
+                    <button onclick="setListFilter('checked')" id="filterChecked" class="ios-btn ios-btn-silver text-[11px] px-3 py-1 whitespace-nowrap">Checked In</button>
+                    <button onclick="setListFilter('vip')" id="filterVip" class="ios-btn ios-btn-silver text-[11px] px-3 py-1 whitespace-nowrap">VIP</button>
+                </div>
+            </div>
+
+            <!-- Data Portability Actions -->
+            <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="exportTicketsCSV()" class="ios-btn ios-btn-silver py-1.5 text-[11px]">
+                    <i class="fa-solid fa-file-csv mr-1 text-emerald-700"></i> CSV
+                </button>
+                <button onclick="exportTicketsJSON()" class="ios-btn ios-btn-silver py-1.5 text-[11px]">
+                    <i class="fa-solid fa-download mr-1 text-blue-700"></i> Backup
+                </button>
+                <label class="ios-btn ios-btn-silver py-1.5 text-[11px] cursor-pointer">
+                    <i class="fa-solid fa-upload mr-1 text-indigo-700"></i> Restore
+                    <input type="file" accept=".json,application/json" class="hidden" onchange="importTicketsJSON(event)">
+                </label>
+            </div>
+
+            <div class="flex justify-between items-center px-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Issued Tickets</span>
+                <button onclick="clearAllTickets()" class="text-xs text-red-600 dark:text-red-400 underline font-semibold">Clear All</button>
+            </div>
+
+            <div id="ticketsListContainer" class="ios-grouped-box divide-y divide-slate-200 dark:divide-slate-700"></div>
+        </main>
+
+        <!-- TAB 3: GATEKEEPER SCANNER -->
+        <main id="viewScanner" class="px-4 py-1 flex-1 space-y-3 hidden">
+            <div class="ios-grouped-box p-3 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[11px] font-bold uppercase tracking-wider opacity-60">Verification Mode</span>
+                    <span id="scanStatusIndicator" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Ready</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnModeQuick" onclick="setScanMode('quick')" class="ios-btn ios-btn-blue py-1.5 text-xs">
+                        <i class="fa-solid fa-bolt mr-1"></i> Quick Door Gate
+                    </button>
+                    <button id="btnModeDetail" onclick="setScanMode('detail')" class="ios-btn ios-btn-silver py-1.5 text-xs">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Full Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Camera Viewport -->
+            <div class="relative bg-black rounded-xl overflow-hidden shadow-2xl border-2 border-slate-700 aspect-square flex items-center justify-center">
+                <video id="cameraVideo" class="w-full h-full object-cover" playsinline></video>
+                <canvas id="scanCanvas" class="hidden"></canvas>
+
+                <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <div class="w-56 h-56 border border-emerald-400/70 rounded-xl relative flex items-center justify-center bg-emerald-500/5">
+                        <div class="scanner-beam"></div>
+                        <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-md"></div>
+                        <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-md"></div>
+                        <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-md"></div>
+                        <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-md"></div>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-3 left-3 right-3 flex justify-between items-center z-10">
+                    <button onclick="toggleTorch()" class="bg-slate-900/80 text-white w-10 h-10 rounded-full text-xs backdrop-blur border border-white/20 flex items-center justify-center">
+                        <i id="torchIcon" class="fa-solid fa-lightbulb"></i>
+                    </button>
+                    <label for="qrFileInput" class="bg-slate-900/80 text-white px-3.5 py-2 rounded-full text-xs backdrop-blur border border-white/20 cursor-pointer font-semibold">
+                        <i class="fa-solid fa-image mr-1.5"></i> Scan Image
+                    </label>
+                    <input type="file" id="qrFileInput" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                    <button onclick="switchCamera()" class="bg-slate-900/80 text-white w-10 h-10 rounded-full text-xs backdrop-blur border border-white/20 flex items-center justify-center">
+                        <i class="fa-solid fa-camera-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manual Ticket ID Fallback -->
+            <div class="ios-grouped-box p-2.5 flex items-center space-x-2">
+                <input type="text" id="manualTicketInput" placeholder="Enter Ticket ID (e.g. TKT-1234-2026)" class="ios-input flex-1 px-3 py-2 text-xs font-mono uppercase">
+                <button onclick="verifyManualTicketId()" class="ios-btn ios-btn-blue px-3 py-2 text-xs whitespace-nowrap">
+                    Verify
+                </button>
+            </div>
+
+            <div id="lastScannedBar" class="ios-grouped-box p-3 hidden">
+                <div class="text-[10px] font-bold uppercase opacity-50">Last Scanned</div>
+                <div id="lastScannedText" class="text-xs font-semibold truncate mt-0.5">No scan recorded</div>
+            </div>
+        </main>
+
+        <!-- MODAL 1: QUICK ACCESS HUD -->
+        <div id="hudGateModal" class="fixed inset-0 ios-hud-overlay z-50 flex items-center justify-center p-6 hidden">
+            <div class="ios-hud-box w-full max-w-xs p-6 text-center space-y-4">
+                <div id="hudIconContainer" class="w-24 h-24 mx-auto rounded-full flex items-center justify-center shadow-lg border-2">
+                    <i id="hudIcon" class="fa-solid text-5xl"></i>
+                </div>
+                <div>
+                    <h2 id="hudTitle" class="text-xl font-extrabold text-white tracking-wide">ACCESS GRANTED</h2>
+                    <p id="hudSubtitle" class="text-xs text-slate-300 mt-1 font-medium">Valid Ticket Verified</p>
+                </div>
+                <div class="bg-black/40 rounded-lg p-3 text-left text-xs space-y-1 text-slate-200 border border-white/10">
+                    <div><span class="text-slate-400">Name:</span> <strong id="hudName">-</strong></div>
+                    <div><span class="text-slate-400">Seat:</span> <span id="hudSeat">-</span></div>
+                    <div><span class="text-slate-400">Access:</span> <span id="hudAccess" class="text-amber-300 font-bold">-</span></div>
+                    <div><span class="text-slate-400">Ticket ID:</span> <span id="hudTicketId" class="font-mono text-[11px]">-</span></div>
+                </div>
+                <button onclick="closeHudModal()" class="ios-btn ios-btn-silver w-full py-2 text-xs">Dismiss</button>
+            </div>
+        </div>
+
+        <!-- MODAL 2: FULL DETAILS MODAL -->
+        <div id="detailModal" class="fixed inset-0 ios-hud-overlay z-50 flex items-center justify-center p-4 hidden">
+            <div class="ios-grouped-box w-full max-w-sm p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-2">
+                    <h3 class="font-extrabold text-base">Passbook Ticket Details</h3>
+                    <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div id="modalTicketCard"></div>
+
+                <div class="space-y-2 pt-1">
+                    <button id="modalCheckInBtn" onclick="toggleModalCheckIn()" class="ios-btn ios-btn-green w-full py-2.5 text-xs">
+                        <i class="fa-solid fa-check-double mr-1.5"></i> Check-In Attendee
+                    </button>
+                    <button onclick="loadModalTicketIntoPreview()" class="ios-btn ios-btn-blue w-full py-2 text-xs">
+                        <i class="fa-solid fa-qrcode mr-1.5"></i> Open in Passbook Preview
+                    </button>
+                    <button onclick="deleteActiveModalTicket()" class="ios-btn ios-btn-red w-full py-2 text-xs">
+                        <i class="fa-solid fa-trash-can mr-1.5"></i> Delete Ticket
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center text-[10px] opacity-60 py-2">
+            PassCheck • Offline Gatekeeper Verification
+        </footer>
+    </div>
+
+    <script>
+        /* ===================================================================
+           STATE, SIGNING & STORAGE
+           =================================================================== */
+        let ticketsDatabase = JSON.parse(localStorage.getItem('passcheck_tickets') || '[]');
+        let currentTicket = null;
+        let scanMode = 'quick';
+        let listFilter = 'all';
+        let cameraStream = null;
+        let activeFacingMode = 'environment';
+        let isTorchOn = false;
+        let scanningActive = false;
+        let activeModalTicket = null;
+        let hudTimer = null;
+        let deferredPWAInstallPrompt = null;
+        let audioCtx = null;
+
+        function computeSignature(ticket) {
+            const raw = `${ticket.id}|${ticket.event}|${ticket.name}|${ticket.access}|PassCheck26`;
+            let hash = 5381;
+            for (let i = 0; i < raw.length; i++) {
+                hash = ((hash << 5) + hash) ^ raw.charCodeAt(i);
+            }
+            return (hash >>> 0).toString(36).toUpperCase().slice(0, 6);
+        }
+
+        function getTierMeta(access) {
+            const a = (access || '').toLowerCase();
+            if (a.includes('vip')) return { cls: 'ticket-tier-vip', badge: 'bg-amber-400 text-slate-950', hex1: '#262218', hex2: '#111318', pill: '#fbbf24', pillText: '#0f172a' };
+            if (a.includes('backstage')) return { cls: 'ticket-tier-backstage', badge: 'bg-rose-400 text-slate-950', hex1: '#4b1d2f', hex2: '#1f0d16', pill: '#fb7185', pillText: '#0f172a' };
+            if (a.includes('press') || a.includes('staff')) return { cls: 'ticket-tier-staff', badge: 'bg-emerald-400 text-slate-950', hex1: '#143d33', hex2: '#0a1f1a', pill: '#34d399', pillText: '#0f172a' };
+            return { cls: 'ticket-tier-ga', badge: 'bg-sky-400 text-slate-950', hex1: '#1d3658', hex2: '#0f1d32', pill: '#38bdf8', pillText: '#0f172a' };
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* ===================================================================
+           FEEDBACK: SYNTH AUDIO & HAPTICS
+           =================================================================== */
+        function playFeedback(type) {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate(type === 'success' ? [40, 30, 60] : [120, 60, 120]);
+                }
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx && AC) audioCtx = new AC();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(659.25, now);
+                    osc.frequency.setValueAtTime(880, now + 0.11);
+                    gain.gain.setValueAtTime(0.26, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.setValueAtTime(150, now + 0.14);
+                    gain.gain.setValueAtTime(0.24, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+                    osc.start(now);
+                    osc.stop(now + 0.44);
+                }
+            } catch (e) {}
+        }
+
+        /* ===================================================================
+           TABS & THEME
+           =================================================================== */
+        function switchTab(tab) {
+            ['creator', 'passes', 'scanner'].forEach(t => {
+                document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+                document.getElementById('tabNav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+            });
+            if (tab === 'passes') { renderTicketsList(); stopCamera(); }
+            else if (tab === 'scanner') { startCamera(); }
+            else { stopCamera(); }
+        }
+
+        function applyThemeUI(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-amber-500' : 'fa-solid fa-moon text-slate-700';
+        }
+
+        function toggleTheme() {
+            const isDark = !document.body.classList.contains('dark-mode');
+            applyThemeUI(isDark);
+            localStorage.setItem('passcheck_theme', isDark ? 'dark' : 'light');
+        }
+
+        /* ===================================================================
+           PASSBOOK CREATOR & LIVE PREVIEW
+           =================================================================== */
+        function readCreatorForm() {
+            return {
+                event: document.getElementById('inputEventName').value.trim() || 'Event Pass',
+                name: document.getElementById('inputAttendeeName').value.trim() || 'Guest',
+                phone: document.getElementById('inputPhone').value.trim() || 'N/A',
+                seat: document.getElementById('inputSeat').value.trim() || 'General',
+                access: document.getElementById('inputAccessTier').value,
+                customLabel: document.getElementById('inputCustomLabel').value.trim() || 'Gate',
+                customValue: document.getElementById('inputCustomValue').value.trim() || 'N/A'
+            };
+        }
+
+        function resetCreatorForm() {
+            document.getElementById('inputAttendeeName').value = '';
+            document.getElementById('inputPhone').value = '';
+            document.getElementById('inputSeat').value = '';
+            document.getElementById('inputCustomValue').value = '';
+            syncLivePreview();
+        }
+
+        function syncLivePreview() {
+            if (!currentTicket) return;
+            const form = readCreatorForm();
+            const previewTicket = { ...currentTicket, ...form };
+            renderTicketPreview(previewTicket, false);
+            document.getElementById('previewSaveHint').innerText = 'Tap Issue to save new QR';
+            document.getElementById('previewSaveHint').className = 'text-[10px] font-semibold text-amber-600 dark:text-amber-400';
+        }
+
+        function generatePassbookTicket() {
+            const form = readCreatorForm();
+            const ticketID = 'TKT-' + Math.floor(1000 + Math.random() * 9000) + '-' + new Date().getFullYear();
+            const ticket = {
+                id: ticketID,
+                ...form,
+                issuedAt: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                checkedIn: false,
+                checkInTime: null
+            };
+            ticket.sig = computeSignature(ticket);
+
+            currentTicket = ticket;
+            saveTicketToDb(ticket);
+            renderTicketPreview(ticket, true);
+            document.getElementById('previewSaveHint').innerText = 'Saved in DB';
+            document.getElementById('previewSaveHint').className = 'text-[10px] font-semibold text-emerald-700 dark:text-emerald-400';
+            playFeedback('success');
+        }
+
+        function renderTicketPreview(ticket, updateCurrent = true) {
+            if (updateCurrent) currentTicket = ticket;
+            const meta = getTierMeta(ticket.access);
+            const card = document.getElementById('passbookCard');
+            card.className = `ios-passbook-ticket ${meta.cls} p-4`;
+
+            document.getElementById('cardEventTitle').innerText = ticket.event;
+            document.getElementById('cardAttendee').innerText = ticket.name;
+            document.getElementById('cardPhone').innerText = ticket.phone;
+            document.getElementById('cardSeat').innerText = ticket.seat;
+            const badge = document.getElementById('cardAccessBadge');
+            badge.innerText = ticket.access.toUpperCase();
+            badge.className = `${meta.badge} font-black text-[9.5px] px-2.5 py-1 rounded uppercase tracking-wider whitespace-nowrap shadow`;
+            document.getElementById('cardCustomLabel').innerText = (ticket.customLabel || 'Info').toUpperCase();
+            document.getElementById('cardCustomValue').innerText = ticket.customValue || 'N/A';
+            document.getElementById('cardTicketID').innerText = ticket.id;
+            document.getElementById('cardIssuedTime').innerText = ticket.issuedAt || 'Today';
+
+            const sig = ticket.sig || computeSignature(ticket);
+            const qrPayload = JSON.stringify({
+                app: 'PassCheck',
+                id: ticket.id,
+                name: ticket.name,
+                event: ticket.event,
+                seat: ticket.seat,
+                access: ticket.access,
+                sig
+            });
+
+            new QRious({
+                element: document.getElementById('qrCanvas'),
+                value: qrPayload,
+                size: 500,
+                level: 'H',
+                foreground: '#0f172a'
+            });
+        }
+
+        function saveTicketToDb(ticket) {
+            const idx = ticketsDatabase.findIndex(t => t.id === ticket.id);
+            if (idx >= 0) ticketsDatabase[idx] = ticket;
+            else ticketsDatabase.unshift(ticket);
+            localStorage.setItem('passcheck_tickets', JSON.stringify(ticketsDatabase));
+            updatePassStats();
+        }
+
+        function updatePassStats() {
+            const total = ticketsDatabase.length;
+            const checked = ticketsDatabase.filter(t => t.checkedIn).length;
+            const pending = total - checked;
+            const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+            document.getElementById('passCountBadge').innerText = total;
+            document.getElementById('statTotal').innerText = total;
+            document.getElementById('statChecked').innerText = checked;
+            document.getElementById('statPending').innerText = pending;
+            document.getElementById('statProgressBar').style.width = `${pct}%`;
+        }
+
+        /* ===================================================================
+           FULL PASSBOOK PNG EXPORT & SHARING
+           =================================================================== */
+        function downloadFullPassImage() {
+            if (!currentTicket) return;
+            const meta = getTierMeta(currentTicket.access);
+            const c = document.createElement('canvas');
+            const w = 720, h = 1040;
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+
+            // Card background
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, meta.hex1);
+            grad.addColorStop(1, meta.hex2);
+            ctx.fillStyle = grad;
+            roundRect(ctx, 20, 20, w - 40, h - 40, 36);
+            ctx.fill();
+
+            // Header
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = 'bold 20px -apple-system, sans-serif';
+            ctx.fillText('OFFICIAL EVENT PASS', 64, 92);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 38px -apple-system, sans-serif';
+            ctx.fillText(currentTicket.event.slice(0, 24), 64, 144);
+
+            // Tier pill
+            const pillText = currentTicket.access.toUpperCase();
+            ctx.font = '900 18px -apple-system, sans-serif';
+            const pw = ctx.measureText(pillText).width + 36;
+            ctx.fillStyle = meta.pill;
+            roundRect(ctx, 64, 170, pw, 40, 10);
+            ctx.fill();
+            ctx.fillStyle = meta.pillText;
+            ctx.fillText(pillText, 82, 196);
+
+            // Dashed divider
+            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            ctx.moveTo(40, 250);
+            ctx.lineTo(w - 40, 250);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Fields
+            const fields = [
+                ['ATTENDEE', currentTicket.name, 64, 315],
+                ['PHONE', currentTicket.phone, 380, 315],
+                ['SEAT / LOCATION', currentTicket.seat, 64, 415],
+                [(currentTicket.customLabel || 'GATE').toUpperCase(), currentTicket.customValue || 'N/A', 380, 415]
+            ];
+            fields.forEach(([label, val, x, y]) => {
+                ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                ctx.font = 'bold 18px -apple-system, sans-serif';
+                ctx.fillText(label, x, y);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 28px -apple-system, sans-serif';
+                ctx.fillText(String(val).slice(0, 20), x, y + 38);
+            });
+
+            // QR box
+            ctx.fillStyle = '#ffffff';
+            roundRect(ctx, 135, 495, 450, 450, 28);
+            ctx.fill();
+
+            const qrCanvas = document.getElementById('qrCanvas');
+            ctx.drawImage(qrCanvas, 170, 520, 380, 380);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 26px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(currentTicket.id, w / 2, 928);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = '600 18px -apple-system, sans-serif';
+            ctx.fillText('PassCheck • Offline Verified Ticket', w / 2, 990);
+
+            const link = document.createElement('a');
+            link.download = `${currentTicket.id}.png`;
+            link.href = c.toDataURL('image/png');
+            link.click();
+        }
+
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + width, y, x + width, y + height, radius);
+            ctx.arcTo(x + width, y + height, x, y + height, radius);
+            ctx.arcTo(x, y + height, x, y, radius);
+            ctx.arcTo(x, y, x + width, y, radius);
+            ctx.closePath();
+        }
+
+        async function shareTicket() {
+            if (!currentTicket) return;
+            const text = `PassCheck Event Ticket\nEvent: ${currentTicket.event}\nAttendee: ${currentTicket.name}\nSeat: ${currentTicket.seat}\nTier: ${currentTicket.access}\nTicket ID: ${currentTicket.id}`;
+            if (navigator.share) {
+                try { await navigator.share({ title: currentTicket.event, text }); } catch (e) {}
+            } else {
+                navigator.clipboard?.writeText(text);
+                alert('Ticket summary copied to clipboard!');
+            }
+        }
+
+        /* ===================================================================
+           TICKETS REGISTRY, FILTERS & EXPORT/IMPORT
+           =================================================================== */
+        function setListFilter(f) {
+            listFilter = f;
+            const map = { all: 'filterAll', unused: 'filterUnused', checked: 'filterChecked', vip: 'filterVip' };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).className = `ios-btn ${k === f ? 'ios-btn-blue' : 'ios-btn-silver'} text-[11px] px-3 py-1 whitespace-nowrap`;
+            });
+            renderTicketsList();
+        }
+
+        function renderTicketsList() {
+            updatePassStats();
+            const q = (document.getElementById('ticketSearchInput')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('ticketsListContainer');
+
+            const filtered = ticketsDatabase.filter(t => {
+                if (listFilter === 'unused' && t.checkedIn) return false;
+                if (listFilter === 'checked' && !t.checkedIn) return false;
+                if (listFilter === 'vip' && !t.access.toLowerCase().includes('vip')) return false;
+                if (!q) return true;
+                return `${t.id} ${t.name} ${t.event} ${t.seat} ${t.access}`.toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs opacity-60"><i class="fa-solid fa-ticket-simple text-2xl mb-2 block opacity-40"></i>No matching tickets found.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const meta = getTierMeta(t.access);
+                return `
+                <div class="p-3 flex justify-between items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <div class="space-y-0.5 min-w-0 flex-1" onclick="viewTicketDetails('${t.id}')">
+                        <div class="flex items-center space-x-1.5 flex-wrap gap-y-0.5">
+                            <span class="font-bold text-sm truncate">${escapeHtml(t.name)}</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${meta.badge}">${escapeHtml(t.access)}</span>
+                        </div>
+                        <div class="text-xs opacity-70 truncate">${escapeHtml(t.event)} • ${escapeHtml(t.seat)}</div>
+                        <div class="font-mono text-[10px] opacity-55">${t.id}${t.checkInTime ? ` • In ${t.checkInTime}` : ''}</div>
+                    </div>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <div class="text-right space-y-1">
+                            ${t.checkedIn
+                                ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold block"><i class="fa-solid fa-check mr-0.5"></i> In</span>`
+                                : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold block">Unused</span>`}
+                            <button onclick="viewTicketDetails('${t.id}')" class="text-[11px] text-blue-600 dark:text-blue-400 font-bold underline">View</button>
+                        </div>
+                        <button onclick="deleteSingleTicket('${t.id}')" class="p-1.5 text-slate-400 hover:text-red-500 text-sm" title="Delete">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function exportTicketsCSV() {
+            const headers = ['ID', 'Event', 'Attendee', 'Phone', 'Seat', 'Access Tier', 'Custom Label', 'Custom Value', 'Checked In', 'Check-In Time'];
+            const rows = ticketsDatabase.map(t => [
+                t.id, t.event, t.name, t.phone, t.seat, t.access, t.customLabel || '', t.customValue || '', t.checkedIn ? 'Yes' : 'No', t.checkInTime || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `passcheck-attendance-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+        }
+
+        function exportTicketsJSON() {
+            const blob = new Blob([JSON.stringify(ticketsDatabase, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `passcheck-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+        }
+
+        function importTicketsJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Invalid format');
+                    let added = 0;
+                    imported.forEach(item => {
+                        if (item && item.id && !ticketsDatabase.some(t => t.id === item.id)) {
+                            ticketsDatabase.push(item);
+                            added++;
+                        }
+                    });
+                    localStorage.setItem('passcheck_tickets', JSON.stringify(ticketsDatabase));
+                    renderTicketsList();
+                    alert(`Imported ${added} new ticket(s).`);
+                } catch {
+                    alert('Invalid backup file.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function deleteSingleTicket(ticketId) {
+            if (!confirm(`Delete ticket ${ticketId}?`)) return;
+            ticketsDatabase = ticketsDatabase.filter(t => t.id !== ticketId);
+            localStorage.setItem('passcheck_tickets', JSON.stringify(ticketsDatabase));
+            renderTicketsList();
+            if (currentTicket && currentTicket.id === ticketId) {
+                if (ticketsDatabase.length > 0) renderTicketPreview(ticketsDatabase[0]);
+                else generatePassbookTicket();
+            }
+        }
+
+        function clearAllTickets() {
+            if (!confirm('Clear all issued tickets from this device?')) return;
+            ticketsDatabase = [];
+            localStorage.setItem('passcheck_tickets', '[]');
+            renderTicketsList();
+            generatePassbookTicket();
+        }
+
+        /* ===================================================================
+           CAMERA & GATEKEEPER VERIFICATION
+           =================================================================== */
+        function setScanMode(mode) {
+            scanMode = mode;
+            document.getElementById('btnModeQuick').className = `ios-btn ${mode === 'quick' ? 'ios-btn-blue' : 'ios-btn-silver'} py-1.5 text-xs`;
+            document.getElementById('btnModeDetail').className = `ios-btn ${mode === 'detail' ? 'ios-btn-blue' : 'ios-btn-silver'} py-1.5 text-xs`;
+        }
+
+        async function startCamera() {
+            const video = document.getElementById('cameraVideo');
+            const status = document.getElementById('scanStatusIndicator');
+            try {
+                stopCamera();
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: activeFacingMode } });
+                video.srcObject = cameraStream;
+                video.setAttribute('playsinline', true);
+                await video.play();
+                scanningActive = true;
+                requestAnimationFrame(scanTick);
+                status.innerText = 'Scanning';
+                status.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold';
+            } catch {
+                status.innerText = 'Camera Blocked';
+                status.className = 'text-[10px] px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold';
+            }
+        }
+
+        function stopCamera() {
+            scanningActive = false;
+            isTorchOn = false;
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(tr => tr.stop());
+                cameraStream = null;
+            }
+        }
+
+        function switchCamera() {
+            activeFacingMode = activeFacingMode === 'environment' ? 'user' : 'environment';
+            startCamera();
+        }
+
+        function toggleTorch() {
+            if (!cameraStream) return;
+            const track = cameraStream.getVideoTracks()[0];
+            if (track?.getCapabilities?.().torch) {
+                isTorchOn = !isTorchOn;
+                track.applyConstraints({ advanced: [{ torch: isTorchOn }] });
+                document.getElementById('torchIcon').className = isTorchOn ? 'fa-solid fa-lightbulb text-amber-300' : 'fa-solid fa-lightbulb';
+            }
+        }
+
+        function scanTick() {
+            if (!scanningActive) return;
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('scanCanvas');
+            const ctx = canvas.getContext('2d');
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                if (code) {
+                    handleDecodedQR(code.data);
+                    scanningActive = false;
+                    setTimeout(() => {
+                        if (!document.getElementById('viewScanner').classList.contains('hidden')) {
+                            scanningActive = true;
+                            requestAnimationFrame(scanTick);
+                        }
+                    }, 2400);
+                    return;
+                }
+            }
+            requestAnimationFrame(scanTick);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.getElementById('scanCanvas');
+                    const ctx = c.getContext('2d');
+                    c.width = img.width; c.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const data = ctx.getImageData(0, 0, c.width, c.height);
+                    const code = jsQR(data.data, data.width, data.height);
+                    if (code) handleDecodedQR(code.data);
+                    else alert('No QR code detected in that image.');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function verifyManualTicketId() {
+            const id = document.getElementById('manualTicketInput').value.trim().toUpperCase();
+            if (!id) return;
+            const matched = ticketsDatabase.find(t => t.id.toUpperCase() === id);
+            if (scanMode === 'quick') processQuickAccessGate({ id, name: 'Manual Lookup' }, matched, true);
+            else if (matched) openDetailModal(matched);
+            else alert(`Ticket ${id} not found.`);
+            document.getElementById('manualTicketInput').value = '';
+        }
+
+        function handleDecodedQR(rawPayload) {
+            let parsed;
+            try { parsed = JSON.parse(rawPayload); }
+            catch { parsed = { id: rawPayload, name: 'Raw QR', event: 'External', access: 'Unknown', seat: 'N/A' }; }
+
+            const matched = ticketsDatabase.find(t => t.id === parsed.id);
+            const sigValid = matched && (!parsed.sig || parsed.sig === (matched.sig || computeSignature(matched)));
+
+            document.getElementById('lastScannedBar').classList.remove('hidden');
+            document.getElementById('lastScannedText').innerText = `${parsed.name || 'QR'} • ${parsed.id || 'N/A'}`;
+
+            if (scanMode === 'quick') processQuickAccessGate(parsed, matched, sigValid);
+            else openDetailModal(matched || parsed);
+        }
+
+        function processQuickAccessGate(scanned, matched, sigValid) {
+            const hud = document.getElementById('hudGateModal');
+            const iconBox = document.getElementById('hudIconContainer');
+            const icon = document.getElementById('hudIcon');
+            const title = document.getElementById('hudTitle');
+            const sub = document.getElementById('hudSubtitle');
+
+            clearTimeout(hudTimer);
+            hud.classList.remove('hidden');
+
+            if (matched && !sigValid) {
+                iconBox.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2 bg-red-500/20 border-red-500';
+                icon.className = 'fa-solid fa-shield-virus text-5xl text-red-500';
+                title.innerText = 'TAMPERED QR';
+                title.className = 'text-xl font-extrabold text-red-500 tracking-wide';
+                sub.innerText = 'Signature mismatch — do not admit';
+                playFeedback('error');
+            } else if (matched && !matched.checkedIn) {
+                matched.checkedIn = true;
+                matched.checkInTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                saveTicketToDb(matched);
+
+                iconBox.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2 bg-emerald-500/20 border-emerald-400';
+                icon.className = 'fa-solid fa-circle-check text-5xl text-emerald-400';
+                title.innerText = 'ACCESS GRANTED';
+                title.className = 'text-xl font-extrabold text-emerald-400 tracking-wide';
+                sub.innerText = 'Authentic ticket verified & checked in';
+                playFeedback('success');
+            } else if (matched && matched.checkedIn) {
+                iconBox.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2 bg-red-500/20 border-red-500';
+                icon.className = 'fa-solid fa-triangle-exclamation text-5xl text-red-500';
+                title.innerText = 'ALREADY USED';
+                title.className = 'text-xl font-extrabold text-red-500 tracking-wide';
+                sub.innerText = `Checked in at ${matched.checkInTime || 'earlier'}`;
+                playFeedback('error');
+            } else {
+                iconBox.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2 bg-amber-500/20 border-amber-400';
+                icon.className = 'fa-solid fa-circle-question text-5xl text-amber-400';
+                title.innerText = 'NOT IN REGISTRY';
+                title.className = 'text-xl font-extrabold text-amber-400 tracking-wide';
+                sub.innerText = 'Not found in local database';
+                playFeedback('error');
+            }
+
+            const src = matched || scanned;
+            document.getElementById('hudName').innerText = src.name || 'Guest';
+            document.getElementById('hudSeat').innerText = src.seat || 'N/A';
+            document.getElementById('hudAccess').innerText = src.access || 'N/A';
+            document.getElementById('hudTicketId').innerText = src.id || 'External';
+
+            hudTimer = setTimeout(closeHudModal, 2800);
+        }
+
+        function closeHudModal() {
+            clearTimeout(hudTimer);
+            document.getElementById('hudGateModal').classList.add('hidden');
+        }
+
+        /* ===================================================================
+           DETAIL MODAL
+           =================================================================== */
+        function viewTicketDetails(id) {
+            const t = ticketsDatabase.find(x => x.id === id);
+            if (t) openDetailModal(t);
+        }
+
+        function openDetailModal(pass) {
+            activeModalTicket = pass;
+            const meta = getTierMeta(pass.access);
+            document.getElementById('modalTicketCard').innerHTML = `
+                <div class="ios-passbook-ticket ${meta.cls} p-4 space-y-3 relative">
+                    ${pass.checkedIn ? `<div class="absolute top-12 right-3 z-20 stamp-checked">CHECKED IN</div>` : ''}
+                    <div class="flex justify-between items-start gap-2 relative z-10">
+                        <div>
+                            <span class="text-[9.5px] text-white/65 font-bold block uppercase tracking-widest">${escapeHtml(pass.event || 'EVENT PASS')}</span>
+                            <h4 class="font-bold text-white text-base">${escapeHtml(pass.name || 'Attendee')}</h4>
+                        </div>
+                        <span class="text-[9.5px] font-black px-2 py-0.5 rounded uppercase ${meta.badge}">${escapeHtml(pass.access || 'General')}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs text-white/90 relative z-10">
+                        <div><span class="text-white/55 block text-[9.5px]">PHONE</span>${escapeHtml(pass.phone || 'N/A')}</div>
+                        <div><span class="text-white/55 block text-[9.5px]">SEAT</span>${escapeHtml(pass.seat || 'N/A')}</div>
+                        <div><span class="text-white/55 block text-[9.5px]">TICKET ID</span><span class="font-mono">${pass.id}</span></div>
+                        <div><span class="text-white/55 block text-[9.5px]">STATUS</span><strong class="${pass.checkedIn ? 'text-emerald-300' : 'text-amber-300'}">${pass.checkedIn ? `In (${pass.checkInTime || 'Yes'})` : 'Unused'}</strong></div>
+                    </div>
+                </div>`;
+
+            const btn = document.getElementById('modalCheckInBtn');
+            btn.className = `ios-btn ${pass.checkedIn ? 'ios-btn-red' : 'ios-btn-green'} w-full py-2.5 text-xs`;
+            btn.innerHTML = pass.checkedIn
+                ? '<i class="fa-solid fa-rotate-left mr-1.5"></i> Undo Check-In'
+                : '<i class="fa-solid fa-check-double mr-1.5"></i> Check-In Attendee';
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function toggleModalCheckIn() {
+            if (!activeModalTicket) return;
+            activeModalTicket.checkedIn = !activeModalTicket.checkedIn;
+            activeModalTicket.checkInTime = activeModalTicket.checkedIn ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+            saveTicketToDb(activeModalTicket);
+            renderTicketsList();
+            openDetailModal(activeModalTicket);
+            if (activeModalTicket.checkedIn) playFeedback('success');
+        }
+
+        function loadModalTicketIntoPreview() {
+            if (!activeModalTicket) return;
+            renderTicketPreview(activeModalTicket, true);
+            document.getElementById('inputEventName').value = activeModalTicket.event || '';
+            document.getElementById('inputAttendeeName').value = activeModalTicket.name || '';
+            document.getElementById('inputPhone').value = activeModalTicket.phone || '';
+            document.getElementById('inputSeat').value = activeModalTicket.seat || '';
+            document.getElementById('inputAccessTier').value = activeModalTicket.access || 'General Admission';
+            document.getElementById('inputCustomLabel').value = activeModalTicket.customLabel || 'Gate Door';
+            document.getElementById('inputCustomValue').value = activeModalTicket.customValue || '';
+            closeDetailModal();
+            switchTab('creator');
+        }
+
+        function deleteActiveModalTicket() {
+            if (!activeModalTicket) return;
+            const id = activeModalTicket.id;
+            closeDetailModal();
+            deleteSingleTicket(id);
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        /* ===================================================================
+           PWA & INIT
+           =================================================================== */
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPWAInstallPrompt = e;
+            document.getElementById('pwaInstallBtn').classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (!deferredPWAInstallPrompt) return;
+            deferredPWAInstallPrompt.prompt();
+            deferredPWAInstallPrompt.userChoice.finally(() => {
+                deferredPWAInstallPrompt = null;
+                document.getElementById('pwaInstallBtn').classList.add('hidden');
+            });
+        }
+
+        window.onload = function() {
+            applyThemeUI(localStorage.getItem('passcheck_theme') === 'dark');
+            if (ticketsDatabase.length > 0) renderTicketPreview(ticketsDatabase[0], true);
+            else generatePassbookTicket();
+            updatePassStats();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+        };
+    </script>
+</body>
+</html>
